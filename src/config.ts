@@ -20,18 +20,19 @@ export const config = {
 } as const;
 
 export function checkConfig() {
-  const checks = {
-    aqi: [config.aqi.apiKey, config.aqi.apiEndpoint],
-    openweather: [config.openWeather.apiKey, config.openWeather.apiEndpoint],
-    redis: [config.redis.endpoint, config.redis.port],
-    kafka: [config.kafka.endpoint, config.kafka.port],
-  };
-  for (const [module, values] of Object.entries(checks)) {
-    if (values.some((v) => !v)) {
-      systemLogger.warn(
-        { module, status: "degraded" },
-        `missing config for module: ${module}`
-      );
+  const checks: Array<[string, string | undefined]> = [
+    ["AQAIR_API_KEY", config.aqi.apiKey],
+    ["AQAIR_API_ENDPOINT", config.aqi.apiEndpoint],
+    ["OPENWEATHER_API_KEY", config.openWeather.apiKey],
+    ["OPENWEATHER_API_ENDPOINT", config.openWeather.apiEndpoint],
+    ["REDIS_ENDPOINT", config.redis.endpoint],
+    ["REDIS_PORT", config.redis.port],
+    ["KAFKA_ENDPOINT", config.kafka.endpoint],
+    ["KAFKA_PORT", config.kafka.port],
+  ];
+  for (const [name, value] of checks) {
+    if (!value) {
+      systemLogger.warn({ env: name }, `${name} is not set — related feature will be degraded`);
     }
   }
 }
