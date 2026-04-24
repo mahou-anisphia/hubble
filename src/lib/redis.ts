@@ -1,5 +1,6 @@
 import Redis from "ioredis";
 import { config } from "../config";
+import { systemLogger } from "../logger";
 
 let redisClient: Redis | null = null;
 let connecting = false;
@@ -11,7 +12,7 @@ async function getRedisClient(): Promise<Redis | null> {
   const { endpoint: host, port } = config.redis;
 
   if (!host || !port) {
-    console.warn("[redis] REDIS_ENDPOINT or REDIS_PORT not set — running cache-free");
+    systemLogger.warn("REDIS_ENDPOINT or REDIS_PORT not set — running cache-free");
     return null;
   }
 
@@ -19,14 +20,14 @@ async function getRedisClient(): Promise<Redis | null> {
   try {
     const client = new Redis({
       host,
-      port: parseInt(port, 10),
+      port: Number.parseInt(port, 10),
       lazyConnect: true,
       enableOfflineQueue: false,
       retryStrategy: () => null,
     });
 
     client.on("error", (err: Error) => {
-      console.error("[redis] connection error:", err.message);
+      systemLogger.error({ error: err.message }, "redis connection error");
       redisClient = null;
     });
 
@@ -34,7 +35,7 @@ async function getRedisClient(): Promise<Redis | null> {
     redisClient = client;
     return redisClient;
   } catch (err) {
-    console.error("[redis] failed to connect:", (err as Error).message);
+    systemLogger.error({ error: (err as Error).message }, "failed to connect to redis");
     redisClient = null;
     return null;
   } finally {
@@ -50,7 +51,7 @@ export async function getFromRedis<T>(key: string): Promise<T | null> {
     if (!raw) return null;
     return JSON.parse(raw) as T;
   } catch (err) {
-    console.error("[redis] getFromRedis error:", (err as Error).message);
+    systemLogger.error({ error: (err as Error).message }, "getFromRedis error");
     return null;
   }
 }
@@ -65,7 +66,7 @@ export async function setInRedis(
   try {
     await client.set(key, JSON.stringify(value), "EX", ttl);
   } catch (err) {
-    console.error("[redis] setInRedis error:", (err as Error).message);
+    systemLogger.error({ error: (err as Error).message }, "setInRedis error");
   }
 }
 
@@ -75,7 +76,7 @@ export async function deleteFromRedis(key: string): Promise<void> {
   try {
     await client.del(key);
   } catch (err) {
-    console.error("[redis] deleteFromRedis error:", (err as Error).message);
+    systemLogger.error({ error: (err as Error).message }, "deleteFromRedis error");
   }
 }
 

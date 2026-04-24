@@ -1,15 +1,9 @@
-import Elysia, { t } from "elysia";
 import axios from "axios";
-import { fetchWithCache } from "../../lib/fetchWithCache";
-import { deleteFromRedis } from "../../lib/redis";
-import { publishToKafka } from "../../lib/kafka";
-import { makeCacheKey, OPENWEATHER_PRECISION } from "../../utils/geo";
+import { OPENWEATHER_PRECISION } from "../../utils/geo";
 import { config } from "../../config";
-import { requestLoggerPlugin } from "../../plugins/requestLogger";
 import { MissingConfigError } from "../../lib/errors";
+import { makeDataPlugin } from "../makeDataPlugin";
 import type { OpenWeather } from "./types";
-
-const TTL_SECONDS = 600; // 10 minutes
 
 async function fetchOpenWeather(lat: number, lon: number): Promise<OpenWeather> {
   if (!config.openWeather.apiEndpoint || !config.openWeather.apiKey) {
@@ -22,48 +16,12 @@ async function fetchOpenWeather(lat: number, lon: number): Promise<OpenWeather> 
   return data;
 }
 
-export const openWeatherPlugin = new Elysia({ name: "openweather", prefix: "/openweather" })
-  .use(requestLoggerPlugin)
-  .delete(
-    "/cache",
-    async ({ query, logger }) => {
-      const lat = parseFloat(query.lat);
-      const lon = parseFloat(query.lon);
-      const cacheKey = makeCacheKey("openweather", lat, lon, OPENWEATHER_PRECISION);
-      logger.info("clearing OpenWeather cache", { cacheKey });
-      await deleteFromRedis(cacheKey);
-      return { cleared: true };
-    },
-    { query: t.Object({ lat: t.String(), lon: t.String() }) }
-  )
-  .get(
-    "/data",
-    async ({ query, logger }) => {
-      const lat = parseFloat(query.lat);
-      const lon = parseFloat(query.lon);
-      const cacheKey = makeCacheKey("openweather", lat, lon, OPENWEATHER_PRECISION);
-      logger.info("fetching OpenWeather data", { lat, lon, cacheKey });
-      return fetchWithCache<OpenWeather>(cacheKey, TTL_SECONDS, () => fetchOpenWeather(lat, lon), logger);
-    },
-    { query: t.Object({ lat: t.String(), lon: t.String() }) }
-  )
-  .post(
-    "/publish",
-    async ({ query, logger }) => {
-      const lat = parseFloat(query.lat);
-      const lon = parseFloat(query.lon);
-      const cacheKey = makeCacheKey("openweather", lat, lon, OPENWEATHER_PRECISION);
-      logger.info("publishing OpenWeather data to Kafka", { lat, lon, cacheKey });
-
-      const data = await fetchWithCache<OpenWeather>(
-        cacheKey,
-        TTL_SECONDS,
-        () => fetchOpenWeather(lat, lon),
-        logger
-      );
-
-      const sent = await publishToKafka("hubble-openweather", data);
-      return { data, kafka: sent ? "published" : "skipped" };
-    },
-    { query: t.Object({ lat: t.String(), lon: t.String() }) }
-  );
+export const openWeatherPlugin = makeDataPlugin<OpenWeather>({
+  name: "openweather",
+  prefix: "/openweather",
+  cachePrefix: "openweather",
+  precision: OPENWEATHER_PRECISION,
+  topic: "hubble-openweather",
+  label: "OpenWeather",
+  fetchFn: fetchOpenWeather,
+});

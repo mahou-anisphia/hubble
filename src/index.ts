@@ -6,6 +6,7 @@ import { errorHandlerPlugin } from "./plugins/errorHandler";
 import { aqiPlugin } from "./modules/aqi/index";
 import { openWeatherPlugin } from "./modules/openweather/index";
 import { checkConfig, config } from "./config";
+import { systemLogger } from "./logger";
 import { pingRedis } from "./lib/redis";
 import { pingKafka } from "./lib/kafka";
 
@@ -57,6 +58,7 @@ const app = new Elysia()
   })
   .listen(Number(process.env.PORT) || 3000);
 
-console.log(
-  `Elysia is running at ${app.server?.hostname}:${app.server?.port}`
+systemLogger.info(
+  { hostname: app.server?.hostname, port: app.server?.port },
+  "server started"
 );

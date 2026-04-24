@@ -5,15 +5,17 @@ import { MissingConfigError } from "../lib/errors";
 export const errorHandlerPlugin = new Elysia({ name: "error-handler" })
   .onError({ as: "global" }, (ctx) => {
     const { code, error, set, request } = ctx;
-    const logger = (ctx as any).logger as { error: (msg: string, meta?: object) => void } | undefined;
+    const logger = (ctx as any).logger as { error: (msg: string, meta?: Record<string, unknown>) => void } | undefined;
+    const requestId = (ctx as any).requestId as string | undefined;
 
     const log = (msg: string, status: number) => {
       const url = new URL(request.url);
       logger?.error(msg, {
+        requestId,
         method: request.method,
         path: url.pathname,
         status,
-        error: error instanceof Error ? error.message : String(error),
+        error: error instanceof Error ? error.message : JSON.stringify(error),
       });
     };
 

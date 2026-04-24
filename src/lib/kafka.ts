@@ -1,8 +1,12 @@
 import { Kafka, Producer, Admin } from "kafkajs";
 import { config } from "../config";
+import { systemLogger } from "../logger";
 
 // KafkaJS computes negative timeouts on Bun's timer implementation — non-fatal, suppress the noise.
-process.on("warning", (w) => { if (w.name === "TimeoutNegativeWarning") return; console.warn(w); });
+process.on("warning", (w) => {
+  if (w.name === "TimeoutNegativeWarning") return;
+  systemLogger.warn({ name: w.name, message: w.message }, "process warning");
+});
 
 export const KAFKA_TOPICS = ["hubble-aqi", "hubble-openweather"] as const;
 
@@ -14,7 +18,7 @@ export function buildKafkaClient(): Kafka | null {
   const port = config.kafka.port;
 
   if (!broker || !port) {
-    console.warn("[kafka] KAFKA_ENDPOINT or KAFKA_PORT not set — push features disabled");
+    systemLogger.warn("KAFKA_ENDPOINT or KAFKA_PORT not set — push features disabled");
     return null;
   }
 
@@ -38,10 +42,10 @@ async function ensureTopics(kafka: Kafka): Promise<void> {
         replicationFactor: 1,
       })),
     });
-    console.info("[kafka] topics ensured:", KAFKA_TOPICS.join(", "));
+    systemLogger.info({ topics: KAFKA_TOPICS.join(", ") }, "topics ensured");
   } catch (err) {
     // Topics may already exist — non-fatal
-    console.warn("[kafka] ensureTopics:", (err as Error).message);
+    systemLogger.warn({ error: (err as Error).message }, "ensureTopics error");
   } finally {
     topicsEnsured = true;
     await admin.disconnect().catch(() => {});
@@ -61,7 +65,7 @@ async function getProducer(): Promise<Producer | null> {
     producer = p;
     return producer;
   } catch (err) {
-    console.error("[kafka] failed to connect producer:", (err as Error).message);
+    systemLogger.error({ error: (err as Error).message }, "failed to connect producer");
     return null;
   }
 }
@@ -79,7 +83,7 @@ export async function publishToKafka(
     });
     return true;
   } catch (err) {
-    console.error("[kafka] publishToKafka error:", { topic, message: (err as Error).message });
+    systemLogger.error({ topic, error: (err as Error).message }, "publishToKafka error");
     producer = null; // reset so next call retries connection
     return false;
   }
