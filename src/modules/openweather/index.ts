@@ -2,7 +2,7 @@ import axios from "axios";
 import { OPENWEATHER_PRECISION } from "../../utils/geo";
 import { config } from "../../config";
 import { MissingConfigError } from "../../lib/errors";
-import { makeDataPlugin } from "../makeDataPlugin";
+import { makeGeoDataPlugin } from "../../plugins/makeGeoDataPlugin";
 import type { OpenWeather } from "./types";
 
 async function fetchOpenWeather(lat: number, lon: number): Promise<OpenWeather> {
@@ -16,7 +16,7 @@ async function fetchOpenWeather(lat: number, lon: number): Promise<OpenWeather> 
   return data;
 }
 
-export const openWeatherPlugin = makeDataPlugin<OpenWeather>({
+export const openWeatherPlugin = makeGeoDataPlugin<OpenWeather>({
   name: "openweather",
   prefix: "/openweather",
   cachePrefix: "openweather",

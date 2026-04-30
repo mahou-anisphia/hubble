@@ -2,7 +2,7 @@ import axios from "axios";
 import { AQI_PRECISION } from "../../utils/geo";
 import { config } from "../../config";
 import { MissingConfigError } from "../../lib/errors";
-import { makeDataPlugin } from "../makeDataPlugin";
+import { makeGeoDataPlugin } from "../../plugins/makeGeoDataPlugin";
 import type { AirQualityResponse } from "./types";
 
 async function fetchAqi(lat: number, lon: number): Promise<AirQualityResponse> {
@@ -16,7 +16,7 @@ async function fetchAqi(lat: number, lon: number): Promise<AirQualityResponse> {
   return data;
 }
 
-export const aqiPlugin = makeDataPlugin<AirQualityResponse>({
+export const aqiPlugin = makeGeoDataPlugin<AirQualityResponse>({
   name: "aqi",
   prefix: "/aqi",
   cachePrefix: "aqi",
