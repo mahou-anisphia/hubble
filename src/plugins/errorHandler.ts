@@ -1,6 +1,11 @@
 import Elysia from "elysia";
 import axios from "axios";
-import { MissingConfigError } from "../lib/errors";
+import {
+  MissingConfigError,
+  JobNotFoundError,
+  JobExpiredError,
+  InvalidFilterError,
+} from "../lib/errors";
 
 export const errorHandlerPlugin = new Elysia({ name: "error-handler" })
   .onError({ as: "global" }, (ctx) => {
@@ -23,6 +28,24 @@ export const errorHandlerPlugin = new Elysia({ name: "error-handler" })
     if (error instanceof MissingConfigError) {
       set.status = 503;
       log("request error", 503);
+      return { error: error.message };
+    }
+
+    if (error instanceof JobNotFoundError) {
+      set.status = 404;
+      log("request error", 404);
+      return { error: error.message };
+    }
+
+    if (error instanceof JobExpiredError) {
+      set.status = 410;
+      log("request error", 410);
+      return { error: error.message };
+    }
+
+    if (error instanceof InvalidFilterError) {
+      set.status = 422;
+      log("request error", 422);
       return { error: error.message };
     }
 

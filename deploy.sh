@@ -16,6 +16,16 @@ ENV_KEYS=(
   OPENWEATHER_API_ENDPOINT
   AQAIR_API_KEY
   AQAIR_API_ENDPOINT
+  EMAIL_IMAP_HOST
+  EMAIL_IMAP_PORT
+  EMAIL_IMAP_USER
+  EMAIL_IMAP_PASS
+  EMAIL_MINIO_ENDPOINT
+  EMAIL_MINIO_PORT
+  EMAIL_MINIO_USE_SSL
+  EMAIL_MINIO_ACCESS_KEY
+  EMAIL_MINIO_SECRET_KEY
+  EMAIL_MINIO_BUCKET
 )
 
 ENV_DESCS=(
@@ -28,6 +38,16 @@ ENV_DESCS=(
   "OpenWeather API endpoint"
   "IQAir API key"
   "IQAir API endpoint"
+  "Email IMAP host (e.g. imap.gmail.com)"
+  "Email IMAP port (typically 993)"
+  "Email IMAP user (mailbox address)"
+  "Email IMAP password (Gmail app password)"
+  "MinIO endpoint host for email bodies"
+  "MinIO port (typically 9000)"
+  "MinIO TLS (true/false)"
+  "MinIO access key"
+  "MinIO secret key"
+  "MinIO bucket name (default: hubble-emails)"
 )
 
 declare -A env_values

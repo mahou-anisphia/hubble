@@ -5,7 +5,7 @@ import { systemLogger } from "../logger";
 let redisClient: Redis | null = null;
 let connecting = false;
 
-async function getRedisClient(): Promise<Redis | null> {
+export async function getRedisClient(): Promise<Redis | null> {
   if (redisClient?.status === "ready") return redisClient;
   if (connecting) return null;
 

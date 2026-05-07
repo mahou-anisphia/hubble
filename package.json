@@ -10,12 +10,15 @@
     "@elysiajs/swagger": "^1.3.1",
     "axios": "^1.7.0",
     "elysia": "latest",
+    "imapflow": "^1.3.3",
     "ioredis": "^5.3.0",
     "kafkajs": "^2.2.4",
+    "minio": "^8.0.7",
     "pino": "^9"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "bun-types": "latest",
+    "typescript": "^6.0.3"
   },
   "module": "src/index.js"
 }
